@@ -295,7 +295,7 @@ class BeatwiseQTarget(QTarget):
         return QTargetBeat
 
 
-class MeasurewiseQTarget(QTarget):
+class MeasurewiseQTarget():
     """
     Measurewise quantization target.
 

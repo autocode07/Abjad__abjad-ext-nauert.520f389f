@@ -170,7 +170,8 @@ class QSchema:
         """
         The default tempo.
         """
-        return self._tempo
+        """TODO: Implement this function"""
+        pass
 
 
 class BeatwiseQSchema(QSchema):

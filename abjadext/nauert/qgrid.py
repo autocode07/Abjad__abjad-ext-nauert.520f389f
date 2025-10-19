@@ -439,11 +439,12 @@ class QGrid:
 
     @property
     def pretty_rtm_format(self):
-        r"""The pretty RTM-format of the root node of the ``QGrid``.
+        """The pretty RTM-format of the root node of the ``QGrid``.
 
         Returns string.
         """
-        return self._root_node.pretty_rtm_format
+        """TODO: Implement this function"""
+        pass
 
     @property
     def root_node(self):

@@ -349,7 +349,7 @@ class ConcatenatingGraceHandler(GraceHandler):
 
 
 class DiscardingGraceHandler(GraceHandler):
-    r"""
+    """
     Discarding grace-handler.
 
     Discards all but final q-event attached to an offset.
@@ -371,11 +371,11 @@ class DiscardingGraceHandler(GraceHandler):
         ..  docs::
 
             >>> print(abjad.lilypond(result))
-            \new Voice
+            \\new Voice
             {
                 {
-                    \tempo 4=60
-                    %%% \time 4/4 %%%
+                    \\tempo 4=60
+                    %%% \\time 4/4 %%%
                     c'4
                     cs'4
                     r4
@@ -383,16 +383,15 @@ class DiscardingGraceHandler(GraceHandler):
                 }
             }
     """
-
-    ### CLASS VARIABLES ###
-
     __slots__ = ()
-
-    ### SPECIAL METHODS ###
 
     def __call__(self, q_events):
         """
         Calls discarding grace handler.
+        """
+        """TODO: Implement this function"""
+        pass
+e handler.
         """
         q_event = q_events[-1]
         if isinstance(q_event, PitchedQEvent):
