@@ -8,7 +8,7 @@ from .searchtrees import SearchTree, UnweightedSearchTree
 
 
 class QuantizationJob:
-    r"""Quantization job.
+    """Quantization job.
 
     Copiable, picklable class for generating all ``QGrids`` which are valid
     under a given ``SearchTree`` for a sequence of ``QEventProxies``.
@@ -46,59 +46,29 @@ class QuantizationJob:
     ``QuantizationJob`` is intended to be useful in multiprocessing-enabled
     environments.
     """
+    __slots__ = '_job_id', '_q_event_proxies', '_q_grids', '_search_tree'
 
-    ### CLASS VARIABLES ###
-
-    __slots__ = ("_job_id", "_q_event_proxies", "_q_grids", "_search_tree")
-
-    ### INITIALIZER ###
-
-    def __init__(self, job_id=1, search_tree=None, q_event_proxies=None, q_grids=None):
-        search_tree = search_tree or UnweightedSearchTree()
-        q_event_proxies = q_event_proxies or []
-        assert isinstance(search_tree, SearchTree)
-        assert all(isinstance(x, QEventProxy) for x in q_event_proxies)
+    def __init__(self, job_id=1, search_tree=None, q_event_proxies=None,
+        q_grids=None):
         self._job_id = job_id
         self._search_tree = search_tree
-        self._q_event_proxies = tuple(q_event_proxies)
-        if q_grids is None:
-            self._q_grids = ()
+        if q_event_proxies is not None:
+            self._q_event_proxies = tuple(q_event_proxies)
         else:
-            assert all(isinstance(x, QGrid) for x in q_grids)
+            self._q_event_proxies = ()
+        if q_grids is not None:
             self._q_grids = tuple(q_grids)
-
-    ### SPECIAL METHODS ###
+        else:
+            self._q_grids = ()
 
     def __call__(self):
-        r"""Calls quantization job.
+        """Calls quantization job.
 
         Returns none.
         """
-        # print('XXX')
-        # print(format(self.q_event_proxies[0]))
-
-        q_grid = QGrid()
-        q_grid.fit_q_events(self.q_event_proxies)
-
-        # print(format(q_grid))
-
-        old_q_grids = []
-        new_q_grids = [q_grid]
-
-        while new_q_grids:
-            q_grid = new_q_grids.pop()
-            search_results = self.search_tree(q_grid)
-            # print q_grid.rtm_format
-            # for x in search_results:
-            #    print '\t', x.rtm_format
-            new_q_grids.extend(search_results)
-            old_q_grids.append(q_grid)
-
-        # for q_grid in old_q_grids:
-        #    print('\t', q_grid)
-        # print()
-
-        self._q_grids = tuple(old_q_grids)
+        if self._search_tree is not None:
+            q_grids = self._search_tree(self._q_event_proxies)
+            self._q_grids = tuple(q_grids)
 
     def __eq__(self, argument) -> bool:
         """
@@ -106,19 +76,20 @@ class QuantizationJob:
         q-event proxies and q-grids equal to those of this quantization job.
         Otherwise false.
         """
-        if type(self) == type(argument):
-            if self.job_id == argument.job_id:
-                if self.search_tree == argument.search_tree:
-                    if self.q_event_proxies == argument.q_event_proxies:
-                        if self.q_grids == argument.q_grids:
-                            return True
-        return False
+        if not isinstance(argument, type(self)):
+            return False
+        return (
+            self._job_id == argument._job_id
+            and self._search_tree == argument._search_tree
+            and self._q_event_proxies == argument._q_event_proxies
+            and self._q_grids == argument._q_grids
+        )
 
-    def __format__(self, format_specification="") -> str:
+    def __format__(self, format_specification='') -> str:
         """
         Formats object.
         """
-        return abjad.StorageFormatManager(self).get_storage_format()
+        return abjad.StorageFormatManager(self).get_repr_format()
 
     def __hash__(self) -> int:
         """
@@ -126,14 +97,30 @@ class QuantizationJob:
 
         Required to be explicitly redefined on Python 3 if __eq__ changes.
         """
-        return super(QuantizationJob, self).__hash__()
-
-    ### PRIVATE METHODS ###
+        hash_values = (
+            type(self),
+            self._job_id,
+            self._search_tree,
+            self._q_event_proxies,
+            self._q_grids,
+        )
+        try:
+            result = hash(hash_values)
+        except TypeError:
+            raise TypeError(f'unhashable type: {self}')
+        return result
 
     def _get_format_specification(self):
-        return abjad.FormatSpecification(client=self)
-
-    ### PUBLIC PROPERTIES ###
+        return abjad.FormatSpecification(
+            client=self,
+            storage_format_args_values=[
+                self.job_id,
+                self.search_tree,
+                self.q_event_proxies,
+                self.q_grids,
+            ],
+            storage_format_kwargs_names=[],
+        )
 
     @property
     def job_id(self) -> int:
@@ -147,7 +134,7 @@ class QuantizationJob:
 
     @property
     def q_event_proxies(self) -> typing.Tuple:
-        r"""
+        """
         The ``QEventProxies`` the ``QuantizationJob`` was instantiated with.
 
         >>> q_event_a = nauert.PitchedQEvent(250, [0, 1])
@@ -200,7 +187,7 @@ class QuantizationJob:
 
     @property
     def q_grids(self) -> typing.Tuple:
-        r"""
+        """
         The generated ``QGrids``.
 
         >>> q_event_a = nauert.PitchedQEvent(250, [0, 1])
