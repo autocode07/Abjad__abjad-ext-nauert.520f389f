@@ -90,10 +90,6 @@ class QTarget:
         # parcel QEvents out to each beat
         beats = self.beats
         offsets = sorted([beat.offset_in_ms for beat in beats])
-        for q_event in q_events:
-            index = bisect.bisect(offsets, q_event.offset) - 1
-            beat = beats[index]
-            beat.q_events.append(q_event)
 
         # generate QuantizationJobs and process with the JobHandler
         jobs = [beat(i) for i, beat in enumerate(beats)]
