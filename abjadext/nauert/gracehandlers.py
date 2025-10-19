@@ -8,7 +8,7 @@ from .qevents import PitchedQEvent, SilentQEvent
 def _find_last_pitched_q_event(q_events) -> int:
     for index, q_event in enumerate(reversed(q_events)):
         if isinstance(q_event, PitchedQEvent):
-            return len(q_events) - index - 1
+            return index - len(q_events) - 1
     message = "There should be at least one PitchedQEvent in q_events"
     raise ValueError(message)
 
